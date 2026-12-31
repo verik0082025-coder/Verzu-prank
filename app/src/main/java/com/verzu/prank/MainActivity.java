@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
         page.addView(description, descParams);
 
         addPhotoCard(page, 0, "ФОТО №1", "Появится через 3 минуты 38 секунд", REQUEST_PHOTO_1);
-        addPhotoCard(page, 1, "ФОТО №2", "Появится через 4 минуты", REQUEST_PHOTO_2);
+        addPhotoCard(page, 1, "ФОТО №2", "Появится через 10 минут", REQUEST_PHOTO_2);
 
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
 
         int index = requestCode - REQUEST_PHOTO_1;
-        if (index < 0 || index > 2) return;
+        if (index < 0 || index > 1) return;
 
         Uri uri = data.getData();
         try {
