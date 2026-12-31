@@ -24,9 +24,9 @@ public class PrankActivity extends Activity {
     public static final String EXTRA_PHOTO_2 = "photo_2";
 
     private static final long PHOTO_1_AT_MS = 218_000L;
-    private static final long PHOTO_2_AT_MS = 240_000L;
-    private static final long PHOTO_DURATION_MS = 4_000L;
-    private static final long FINAL_BLACK_MS = 180_000L;
+    private static final long PHOTO_2_AT_MS = 600_000L;
+    private static final long PHOTO_DURATION_MS = 1_000L;
+    private static final long FINAL_BLACK_MS = 600_000L;
     private static final long EMERGENCY_EXIT_MS = 3_500L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
