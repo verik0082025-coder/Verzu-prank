@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         }
 
         buildInterface();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             if (photos[i] != null) showPreview(i);
         }
         updateStartButton();
@@ -99,9 +99,8 @@ public class MainActivity extends Activity {
         descParams.bottomMargin = dp(18);
         page.addView(description, descParams);
 
-        addPhotoCard(page, 0, "ФОТО №1", "Появится через 30 секунд", REQUEST_PHOTO_1);
-        addPhotoCard(page, 1, "ФОТО №2", "Появится на отметке 4:00", REQUEST_PHOTO_2);
-        addPhotoCard(page, 2, "ФОТО №3", "Появится на отметке 9:00", REQUEST_PHOTO_3);
+        addPhotoCard(page, 0, "ФОТО №1", "Появится через 3 минуты 38 секунд", REQUEST_PHOTO_1);
+        addPhotoCard(page, 1, "ФОТО №2", "Появится через 4 минуты", REQUEST_PHOTO_2);
 
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
@@ -110,7 +109,7 @@ public class MainActivity extends Activity {
         startButton.setOnClickListener(v -> startPrank());
 
         TextView timing = new TextView(this);
-        timing.setText("0:30–0:38 — фото №1\n4:00–4:08 — фото №2\n9:00–9:08 — фото №3\nПосле этого — чёрный экран 3 минуты");
+        timing.setText("3:38–3:42 — фото №1\n4:00–4:04 — фото №2\nПосле этого — чёрный экран 3 минуты");
         timing.setTextColor(secondaryText);
         timing.setTextSize(13);
         timing.setGravity(Gravity.CENTER);
@@ -254,7 +253,6 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, PrankActivity.class);
         intent.putExtra(PrankActivity.EXTRA_PHOTO_1, photos[0].toString());
         intent.putExtra(PrankActivity.EXTRA_PHOTO_2, photos[1].toString());
-        intent.putExtra(PrankActivity.EXTRA_PHOTO_3, photos[2].toString());
         startActivity(intent);
     }
 
