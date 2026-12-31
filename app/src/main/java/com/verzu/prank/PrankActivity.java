@@ -22,18 +22,16 @@ import java.io.InputStream;
 public class PrankActivity extends Activity {
     public static final String EXTRA_PHOTO_1 = "photo_1";
     public static final String EXTRA_PHOTO_2 = "photo_2";
-    public static final String EXTRA_PHOTO_3 = "photo_3";
 
-    private static final long PHOTO_1_AT_MS = 30_000L;
+    private static final long PHOTO_1_AT_MS = 218_000L;
     private static final long PHOTO_2_AT_MS = 240_000L;
-    private static final long PHOTO_3_AT_MS = 540_000L;
-    private static final long PHOTO_DURATION_MS = 8_000L;
+    private static final long PHOTO_DURATION_MS = 4_000L;
     private static final long FINAL_BLACK_MS = 180_000L;
     private static final long EMERGENCY_EXIT_MS = 3_500L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ImageView imageView;
-    private Bitmap[] photos = new Bitmap[3];
+    private Bitmap[] photos = new Bitmap[2];
     private Runnable emergencyExitTask;
 
     @Override
@@ -44,16 +42,16 @@ public class PrankActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         enterImmersiveMode();
 
-        String[] keys = {EXTRA_PHOTO_1, EXTRA_PHOTO_2, EXTRA_PHOTO_3};
+        String[] keys = {EXTRA_PHOTO_1, EXTRA_PHOTO_2};
         try {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 2; i++) {
                 String raw = getIntent().getStringExtra(keys[i]);
                 if (raw == null) throw new IllegalStateException("Missing photo");
                 photos[i] = decodePhoto(Uri.parse(raw));
                 if (photos[i] == null) throw new IllegalStateException("Invalid photo");
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Не удалось загрузить все фото", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Не удалось загрузить оба фото", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -78,10 +76,9 @@ public class PrankActivity extends Activity {
 
         schedulePhoto(0, PHOTO_1_AT_MS);
         schedulePhoto(1, PHOTO_2_AT_MS);
-        schedulePhoto(2, PHOTO_3_AT_MS);
 
         handler.postDelayed(this::returnToHome,
-                PHOTO_3_AT_MS + PHOTO_DURATION_MS + FINAL_BLACK_MS);
+                PHOTO_2_AT_MS + PHOTO_DURATION_MS + FINAL_BLACK_MS);
     }
 
     private void schedulePhoto(int index, long atMs) {

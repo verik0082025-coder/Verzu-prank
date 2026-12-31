@@ -22,13 +22,12 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private static final int REQUEST_PHOTO_1 = 1001;
     private static final int REQUEST_PHOTO_2 = 1002;
-    private static final int REQUEST_PHOTO_3 = 1003;
     private static final String PREFS = "verzu_prank";
-    private static final String[] KEYS = {"photo_1", "photo_2", "photo_3"};
+    private static final String[] KEYS = {"photo_1", "photo_2"};
 
-    private final Uri[] photos = new Uri[3];
-    private final ImageView[] previews = new ImageView[3];
-    private final TextView[] statuses = new TextView[3];
+    private final Uri[] photos = new Uri[2];
+    private final ImageView[] previews = new ImageView[2];
+    private final TextView[] statuses = new TextView[2];
     private Button startButton;
     private long lastTitleTap = 0L;
 
@@ -44,7 +43,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(background);
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             String saved = prefs.getString(KEYS[i], null);
             if (saved != null) photos[i] = Uri.parse(saved);
         }
@@ -92,7 +91,7 @@ public class MainActivity extends Activity {
         });
 
         TextView description = new TextView(this);
-        description.setText("Выбери три фотографии для последовательности.");
+        description.setText("Выбери две фотографии для последовательности.");
         description.setTextColor(secondaryText);
         description.setTextSize(15);
         description.setGravity(Gravity.CENTER);
@@ -224,7 +223,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateStartButton() {
-        boolean ready = photos[0] != null && photos[1] != null && photos[2] != null;
+        boolean ready = photos[0] != null && photos[1] != null;
         startButton.setEnabled(ready);
         startButton.setAlpha(ready ? 1f : 0.48f);
     }
@@ -248,8 +247,8 @@ public class MainActivity extends Activity {
     }
 
     private void startPrank() {
-        if (photos[0] == null || photos[1] == null || photos[2] == null) {
-            Toast.makeText(this, "Сначала выбери все три фото", Toast.LENGTH_SHORT).show();
+        if (photos[0] == null || photos[1] == null) {
+            Toast.makeText(this, "Сначала выбери оба фото", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent intent = new Intent(this, PrankActivity.class);
