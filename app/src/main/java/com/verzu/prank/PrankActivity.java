@@ -23,8 +23,9 @@ public class PrankActivity extends Activity {
     public static final String EXTRA_PHOTO_1 = "photo_1";
     public static final String EXTRA_PHOTO_2 = "photo_2";
 
-    private static final long PHOTO_1_AT_MS = 218_000L;
-    private static final long PHOTO_2_AT_MS = 600_000L;
+    private static final long FIRST_PHOTO_AT_MS = 60_000L;
+    private static final long PHOTO_INTERVAL_MS = 60_000L;
+    private static final int PHOTO_COUNT = 10;
     private static final long PHOTO_DURATION_MS = 1_000L;
     private static final long FINAL_BLACK_MS = 600_000L;
     private static final long EMERGENCY_EXIT_MS = 3_500L;
@@ -74,11 +75,13 @@ public class PrankActivity extends Activity {
         root.setClickable(true);
         setContentView(root);
 
-        schedulePhoto(0, PHOTO_1_AT_MS);
-        schedulePhoto(1, PHOTO_2_AT_MS);
+        for (int i = 0; i < PHOTO_COUNT; i++) {
+            schedulePhoto(i % 2, FIRST_PHOTO_AT_MS + i * PHOTO_INTERVAL_MS);
+        }
 
+        long lastPhotoAt = FIRST_PHOTO_AT_MS + (PHOTO_COUNT - 1L) * PHOTO_INTERVAL_MS;
         handler.postDelayed(this::returnToHome,
-                PHOTO_2_AT_MS + PHOTO_DURATION_MS + FINAL_BLACK_MS);
+                lastPhotoAt + PHOTO_DURATION_MS + FINAL_BLACK_MS);
     }
 
     private void schedulePhoto(int index, long atMs) {
