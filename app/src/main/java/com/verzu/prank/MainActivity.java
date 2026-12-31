@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         startButton.setOnClickListener(v -> startPrank());
 
         TextView timing = new TextView(this);
-        timing.setText("3:38–3:42 — фото №1\n4:00–4:04 — фото №2\nПосле этого — чёрный экран 3 минуты");
+        timing.setText("3:38–3:39 — фото №1\n10:00–10:01 — фото №2\nПосле этого — чёрный экран 10 минут");
         timing.setTextColor(secondaryText);
         timing.setTextSize(13);
         timing.setGravity(Gravity.CENTER);
