@@ -20,19 +20,20 @@ import android.widget.Toast;
 import java.io.InputStream;
 
 public class PrankActivity extends Activity {
-    public static final String EXTRA_PHOTO_URI = "photo_uri";
+    public static final String EXTRA_PHOTO_1 = "photo_1";
+    public static final String EXTRA_PHOTO_2 = "photo_2";
+    public static final String EXTRA_PHOTO_3 = "photo_3";
 
-    private static final long BLACK_BEFORE_PHOTO_MS = 30_000L;
+    private static final long PHOTO_1_AT_MS = 30_000L;
+    private static final long PHOTO_2_AT_MS = 240_000L;
+    private static final long PHOTO_3_AT_MS = 540_000L;
     private static final long PHOTO_DURATION_MS = 8_000L;
     private static final long FINAL_BLACK_MS = 180_000L;
     private static final long EMERGENCY_EXIT_MS = 3_500L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ImageView imageView;
-    private Bitmap selectedBitmap;
-    private Runnable showPhotoTask;
-    private Runnable hidePhotoTask;
-    private Runnable finishTask;
+    private Bitmap[] photos = new Bitmap[3];
     private Runnable emergencyExitTask;
 
     @Override
@@ -43,20 +44,16 @@ public class PrankActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         enterImmersiveMode();
 
-        String rawUri = getIntent().getStringExtra(EXTRA_PHOTO_URI);
-        if (rawUri == null) {
-            finish();
-            return;
-        }
-
+        String[] keys = {EXTRA_PHOTO_1, EXTRA_PHOTO_2, EXTRA_PHOTO_3};
         try {
-            selectedBitmap = decodePhoto(Uri.parse(rawUri));
-        } catch (Exception ignored) {
-            selectedBitmap = null;
-        }
-
-        if (selectedBitmap == null) {
-            Toast.makeText(this, "Не удалось загрузить фото", Toast.LENGTH_SHORT).show();
+            for (int i = 0; i < 3; i++) {
+                String raw = getIntent().getStringExtra(keys[i]);
+                if (raw == null) throw new IllegalStateException("Missing photo");
+                photos[i] = decodePhoto(Uri.parse(raw));
+                if (photos[i] == null) throw new IllegalStateException("Invalid photo");
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Не удалось загрузить все фото", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -67,7 +64,6 @@ public class PrankActivity extends Activity {
         imageView = new ImageView(this);
         imageView.setBackgroundColor(Color.BLACK);
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        imageView.setImageBitmap(selectedBitmap);
         imageView.setVisibility(View.INVISIBLE);
 
         FrameLayout.LayoutParams imageParams = new FrameLayout.LayoutParams(
@@ -80,17 +76,23 @@ public class PrankActivity extends Activity {
         root.setClickable(true);
         setContentView(root);
 
-        showPhotoTask = () -> imageView.setVisibility(View.VISIBLE);
-        hidePhotoTask = () -> {
-            imageView.setVisibility(View.INVISIBLE);
-            imageView.setImageDrawable(null);
-        };
-        finishTask = this::returnToHome;
+        schedulePhoto(0, PHOTO_1_AT_MS);
+        schedulePhoto(1, PHOTO_2_AT_MS);
+        schedulePhoto(2, PHOTO_3_AT_MS);
 
-        handler.postDelayed(showPhotoTask, BLACK_BEFORE_PHOTO_MS);
-        handler.postDelayed(hidePhotoTask, BLACK_BEFORE_PHOTO_MS + PHOTO_DURATION_MS);
-        handler.postDelayed(finishTask,
-                BLACK_BEFORE_PHOTO_MS + PHOTO_DURATION_MS + FINAL_BLACK_MS);
+        handler.postDelayed(this::returnToHome,
+                PHOTO_3_AT_MS + PHOTO_DURATION_MS + FINAL_BLACK_MS);
+    }
+
+    private void schedulePhoto(int index, long atMs) {
+        handler.postDelayed(() -> {
+            imageView.setImageBitmap(photos[index]);
+            imageView.setVisibility(View.VISIBLE);
+            handler.postDelayed(() -> {
+                imageView.setVisibility(View.INVISIBLE);
+                imageView.setImageDrawable(null);
+            }, PHOTO_DURATION_MS);
+        }, atMs);
     }
 
     private boolean handleEmergencyExitGesture(View view, MotionEvent event) {
@@ -119,9 +121,7 @@ public class PrankActivity extends Activity {
         }
 
         int sample = 1;
-        while (bounds.outWidth / sample > 1600 || bounds.outHeight / sample > 2400) {
-            sample *= 2;
-        }
+        while (bounds.outWidth / sample > 1600 || bounds.outHeight / sample > 2400) sample *= 2;
 
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inSampleSize = sample;
@@ -153,9 +153,9 @@ public class PrankActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        if (selectedBitmap != null && !selectedBitmap.isRecycled()) {
-            selectedBitmap.recycle();
-            selectedBitmap = null;
+        for (int i = 0; i < photos.length; i++) {
+            if (photos[i] != null && !photos[i].isRecycled()) photos[i].recycle();
+            photos[i] = null;
         }
         super.onDestroy();
     }
