@@ -99,8 +99,8 @@ public class MainActivity extends Activity {
         descParams.bottomMargin = dp(18);
         page.addView(description, descParams);
 
-        addPhotoCard(page, 0, "ФОТО №1", "Появится через 3 минуты 38 секунд", REQUEST_PHOTO_1);
-        addPhotoCard(page, 1, "ФОТО №2", "Появится через 10 минут", REQUEST_PHOTO_2);
+        addPhotoCard(page, 0, "ФОТО №1", "Будет чередоваться каждую минуту", REQUEST_PHOTO_1);
+        addPhotoCard(page, 1, "ФОТО №2", "Будет чередоваться каждую минуту", REQUEST_PHOTO_2);
 
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         startButton.setOnClickListener(v -> startPrank());
 
         TextView timing = new TextView(this);
-        timing.setText("3:38–3:39 — фото №1\n10:00–10:01 — фото №2\nПосле этого — чёрный экран 10 минут");
+        timing.setText("Через 1 минуту — фото №1 на 1 секунду\nДалее фото №2 и №1 чередуются каждую минуту\nВсего 10 показов, затем чёрный экран 10 минут");
         timing.setTextColor(secondaryText);
         timing.setTextSize(13);
         timing.setGravity(Gravity.CENTER);
