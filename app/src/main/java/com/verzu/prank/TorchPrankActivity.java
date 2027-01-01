@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.media.MediaActionSound;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,6 +22,7 @@ public class TorchPrankActivity extends Activity {
     private static final long FLASH_TIME = 550L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private CameraManager manager;
+    private MediaActionSound shutterSound;
     private String cameraId;
     private boolean torchOn;
     private boolean stopped;
@@ -33,6 +35,7 @@ public class TorchPrankActivity extends Activity {
             try {
                 manager.setTorchMode(cameraId, true);
                 torchOn = true;
+                if (shutterSound != null) shutterSound.play(MediaActionSound.SHUTTER);
                 handler.postDelayed(flashOff, FLASH_TIME);
             } catch (Exception e) {
                 fail("Не удалось включить фонарик: " + e.getClass().getSimpleName());
@@ -50,6 +53,8 @@ public class TorchPrankActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        shutterSound = new MediaActionSound();
+        shutterSound.load(MediaActionSound.SHUTTER);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
@@ -132,6 +137,10 @@ public class TorchPrankActivity extends Activity {
         stopped = true;
         handler.removeCallbacksAndMessages(null);
         turnOff();
+        if (shutterSound != null) {
+            shutterSound.release();
+            shutterSound = null;
+        }
         super.onDestroy();
     }
 }
