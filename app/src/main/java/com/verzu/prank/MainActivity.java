@@ -182,6 +182,12 @@ public class MainActivity extends Activity {
         page.addView(fakeMessageButton, fakeMessageParams);
         fakeMessageButton.setOnClickListener(v -> showFakeNotification());
 
+        Button torchButton = makeButton("ФАЛЬШИВАЯ ВСПЫШКА · ФОНАРИК", Color.rgb(44, 37, 67), Color.WHITE);
+        LinearLayout.LayoutParams torchParams = matchWrap();
+        torchParams.topMargin = dp(8);
+        page.addView(torchButton, torchParams);
+        torchButton.setOnClickListener(v -> startActivity(new Intent(this, TorchPrankActivity.class)));
+
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
         startButton.setAlpha(0.48f);
