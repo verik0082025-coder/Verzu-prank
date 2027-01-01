@@ -9,6 +9,11 @@
         android:supportsRtl="true">
 
         <activity
+            android:name=".AudioPrankActivity"
+            android:exported="false"
+            android:screenOrientation="unspecified" />
+
+        <activity
             android:name=".PrankActivity"
             android:exported="false"
             android:screenOrientation="unspecified" />
