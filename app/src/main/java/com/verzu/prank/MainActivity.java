@@ -22,13 +22,19 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private static final int REQUEST_PHOTO_1 = 1001;
     private static final int REQUEST_PHOTO_2 = 1002;
+    private static final int REQUEST_AUDIO = 1003;
     private static final String PREFS = "verzu_prank";
     private static final String[] KEYS = {"photo_1", "photo_2"};
+    private static final String AUDIO_KEY = "audio_uri";
+    private static final String VOLUME_KEY = "audio_volume";
 
     private final Uri[] photos = new Uri[2];
     private final ImageView[] previews = new ImageView[2];
     private final TextView[] statuses = new TextView[2];
     private Button startButton;
+    private TextView audioStatus;
+    private android.widget.SeekBar volumeBar;
+    private Uri audioUri;
     private long lastTitleTap = 0L;
 
     private final int background = Color.rgb(8, 9, 16);
@@ -47,6 +53,9 @@ public class MainActivity extends Activity {
             String saved = prefs.getString(KEYS[i], null);
             if (saved != null) photos[i] = Uri.parse(saved);
         }
+
+        String savedAudio = prefs.getString(AUDIO_KEY, null);
+        if (savedAudio != null) audioUri = Uri.parse(savedAudio);
 
         buildInterface();
         for (int i = 0; i < 2; i++) {
@@ -101,6 +110,56 @@ public class MainActivity extends Activity {
 
         addPhotoCard(page, 0, "ФОТО №1", "Будет чередоваться каждую минуту", REQUEST_PHOTO_1);
         addPhotoCard(page, 1, "ФОТО №2", "Будет чередоваться каждую минуту", REQUEST_PHOTO_2);
+
+        TextView audioTitle = new TextView(this);
+        audioTitle.setText("АУДИОРОЗЫГРЫШ");
+        audioTitle.setTextColor(Color.WHITE);
+        audioTitle.setTextSize(17);
+        audioTitle.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        audioTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams audioTitleParams = matchWrap();
+        audioTitleParams.topMargin = dp(18);
+        audioTitleParams.bottomMargin = dp(10);
+        page.addView(audioTitle, audioTitleParams);
+
+        Button chooseAudio = makeButton("ВЫБРАТЬ АУДИО ИЗ WHATSAPP", accent, Color.rgb(20, 16, 34));
+        page.addView(chooseAudio, matchWrap());
+        chooseAudio.setOnClickListener(v -> chooseAudio());
+
+        audioStatus = new TextView(this);
+        audioStatus.setText(audioUri == null ? "Аудиозапись не выбрана" : "Аудиозапись выбрана");
+        audioStatus.setTextColor(secondaryText);
+        audioStatus.setTextSize(12);
+        audioStatus.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams audioStatusParams = matchWrap();
+        audioStatusParams.topMargin = dp(8);
+        page.addView(audioStatus, audioStatusParams);
+
+        TextView volumeLabel = new TextView(this);
+        volumeLabel.setText("ГРОМКОСТЬ");
+        volumeLabel.setTextColor(Color.WHITE);
+        volumeLabel.setTextSize(12);
+        LinearLayout.LayoutParams volumeLabelParams = matchWrap();
+        volumeLabelParams.topMargin = dp(12);
+        page.addView(volumeLabel, volumeLabelParams);
+
+        volumeBar = new android.widget.SeekBar(this);
+        volumeBar.setMax(100);
+        volumeBar.setProgress(getSharedPreferences(PREFS, MODE_PRIVATE).getInt(VOLUME_KEY, 70));
+        page.addView(volumeBar, matchWrap());
+        volumeBar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(VOLUME_KEY, progress).apply();
+            }
+            public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+
+        Button audioStart = makeButton("ЗАПУСТИТЬ АУДИОРОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
+        LinearLayout.LayoutParams audioStartParams = matchWrap();
+        audioStartParams.topMargin = dp(10);
+        page.addView(audioStart, audioStartParams);
+        audioStart.setOnClickListener(v -> startAudioPrank());
 
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
@@ -170,6 +229,14 @@ public class MainActivity extends Activity {
         choose.setOnClickListener(v -> choosePhoto(requestCode));
     }
 
+    private void chooseAudio() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("audio/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, REQUEST_AUDIO);
+    }
+
     private void choosePhoto(int requestCode) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -183,6 +250,23 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+
+        if (requestCode == REQUEST_AUDIO) {
+            Uri uri = data.getData();
+            try {
+                int flags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+                getContentResolver().takePersistableUriPermission(uri, flags);
+                try (InputStream test = getContentResolver().openInputStream(uri)) {
+                    if (test == null) throw new IllegalStateException("Cannot read audio");
+                }
+                audioUri = uri;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(AUDIO_KEY, uri.toString()).apply();
+                audioStatus.setText("Аудиозапись выбрана");
+            } catch (Exception e) {
+                Toast.makeText(this, "Не удалось открыть аудио. Выбери файл заново.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
 
         int index = requestCode - REQUEST_PHOTO_1;
         if (index < 0 || index > 1) return;
@@ -243,6 +327,18 @@ public class MainActivity extends Activity {
             if (input == null) return null;
             return BitmapFactory.decodeStream(input, null, options);
         }
+    }
+
+    private void startAudioPrank() {
+        if (audioUri == null) {
+            Toast.makeText(this, "Сначала выбери аудиозапись", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, AudioPrankActivity.class);
+        intent.putExtra(AudioPrankActivity.EXTRA_AUDIO, audioUri.toString());
+        intent.putExtra(AudioPrankActivity.EXTRA_VOLUME,
+                getSharedPreferences(PREFS, MODE_PRIVATE).getInt(VOLUME_KEY, 70) / 100f);
+        startActivity(intent);
     }
 
     private void startPrank() {
