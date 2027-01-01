@@ -161,6 +161,27 @@ public class MainActivity extends Activity {
         page.addView(audioStart, audioStartParams);
         audioStart.setOnClickListener(v -> startAudioPrank());
 
+        TextView extraTitle = new TextView(this);
+        extraTitle.setText("ЕЩЁ ДВА РОЗЫГРЫША");
+        extraTitle.setTextColor(Color.WHITE);
+        extraTitle.setTextSize(17);
+        extraTitle.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        extraTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams extraTitleParams = matchWrap();
+        extraTitleParams.topMargin = dp(22);
+        extraTitleParams.bottomMargin = dp(10);
+        page.addView(extraTitle, extraTitleParams);
+
+        Button characterButton = makeButton("ТЕЛЕФОН С ХАРАКТЕРОМ", accent, Color.rgb(20, 16, 34));
+        page.addView(characterButton, matchWrap());
+        characterButton.setOnClickListener(v -> showCharacterPrank());
+
+        Button fakeMessageButton = makeButton("ФАЛЬШИВОЕ УВЕДОМЛЕНИЕ", Color.rgb(44, 37, 67), Color.WHITE);
+        LinearLayout.LayoutParams fakeMessageParams = matchWrap();
+        fakeMessageParams.topMargin = dp(8);
+        page.addView(fakeMessageButton, fakeMessageParams);
+        fakeMessageButton.setOnClickListener(v -> showFakeNotification());
+
         startButton = makeButton("ЗАПУСТИТЬ РОЗЫГРЫШ", Color.rgb(44, 37, 67), Color.WHITE);
         startButton.setEnabled(false);
         startButton.setAlpha(0.48f);
@@ -327,6 +348,41 @@ public class MainActivity extends Activity {
             if (input == null) return null;
             return BitmapFactory.decodeStream(input, null, options);
         }
+    }
+
+    private void showCharacterPrank() {
+        String[] lines = {
+                "Хозяин, хватит меня тыкать 😂",
+                "Я вообще-то телефон, а не игрушка.",
+                "Дядя, у тебя палец залип?",
+                "Обнаружен пользователь с подозрительно серьёзным лицом.",
+                "Перезагрузите дядю. Телефон исправен.",
+                "Я всё вижу. Особенно кто опять забыл зарядку.",
+                "Ошибка 404: чувство юмора дяди не найдено."
+        };
+        int index = new java.util.Random().nextInt(lines.length);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("VERZU говорит")
+                .setMessage(lines[index])
+                .setPositiveButton("ЕЩЁ РАЗ", (dialog, which) -> showCharacterPrank())
+                .setNegativeButton("Закрыть", null)
+                .show();
+    }
+
+    private void showFakeNotification() {
+        String[] messages = {
+                "Уровень дядьки достиг максимума 😂",
+                "Система обнаружила слишком много уверенности. Рекомендуется перерыв.",
+                "Внимание: пользователь опять ищет, куда делся телефон.",
+                "Ваш статус обновлён: главный специалист по вопросам «а что это?»",
+                "Обнаружено 99 новых поводов для подкола."
+        };
+        String message = messages[new java.util.Random().nextInt(messages.length)];
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("VERZU PRANK · Уведомление")
+                .setMessage(message)
+                .setPositiveButton("Понятно", null)
+                .show();
     }
 
     private void startAudioPrank() {
