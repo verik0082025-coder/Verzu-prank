@@ -35,7 +35,7 @@ public class TorchPrankActivity extends Activity {
             try {
                 manager.setTorchMode(cameraId, true);
                 torchOn = true;
-                if (shutterSound != null) shutterSound.play(MediaActionSound.SHUTTER);
+                if (shutterSound != null) shutterSound.play(MediaActionSound.SHUTTER_CLICK);
                 handler.postDelayed(flashOff, FLASH_TIME);
             } catch (Exception e) {
                 fail("Не удалось включить фонарик: " + e.getClass().getSimpleName());
@@ -54,7 +54,7 @@ public class TorchPrankActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         shutterSound = new MediaActionSound();
-        shutterSound.load(MediaActionSound.SHUTTER);
+        shutterSound.load(MediaActionSound.SHUTTER_CLICK);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
